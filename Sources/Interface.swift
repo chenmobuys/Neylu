@@ -214,6 +214,57 @@ struct MenuBarLayout {
     }
 }
 
+// Menu bar rates share one fixed-width envelope. The numeric part may use at
+// most three characters; once it would need a fourth, use the next larger unit.
+// The unit domain is intentionally wider than the current value so changing
+// units never changes the status item's width.
+enum MenuBarRateFormatter {
+    private static let maximumNumberCount = 3
+
+    static func units(for basis: UnitBasis) -> [String] {
+        switch basis {
+        case .decimal: return ["KB", "MB", "GB", "TB", "PB", "EB"]
+        case .binary: return ["KiB", "MiB", "GiB", "TiB", "PiB", "EiB"]
+        }
+    }
+
+    static func widestTexts(for basis: UnitBasis) -> [String] {
+        let numbers = ["9.9", "99", "999", "∞", "—"]
+        return units(for: basis).flatMap { unit in
+            numbers.map { "\($0) \(unit)/s" }
+        }
+    }
+
+    static func format(_ bytes: Double, basis: UnitBasis, ready: Bool = true) -> String {
+        guard ready else { return "—" }
+        guard bytes.isFinite else { return overflowText(for: basis) }
+
+        let units = units(for: basis)
+        var value = max(0, bytes) / basis.radix
+        for index in units.indices {
+            if let number = number(value, allowsFraction: index > 0) {
+                return "\(number) \(units[index])/s"
+            }
+            if index < units.count - 1 { value /= basis.radix }
+        }
+        return overflowText(for: basis)
+    }
+
+    private static func number(_ value: Double, allowsFraction: Bool) -> String? {
+        if allowsFraction {
+            let fractional = String(format: "%.1f", value)
+            if fractional.count <= maximumNumberCount { return fractional }
+        }
+        let integer = String(format: "%.0f", value)
+        return integer.count <= maximumNumberCount ? integer : nil
+    }
+
+    private static func overflowText(for basis: UnitBasis) -> String {
+        guard let unit = units(for: basis).last else { return "∞" }
+        return "∞ \(unit)/s"
+    }
+}
+
 // Always give the native button a canvas equal to its current bounds. The
 // content stays at x=0; its unused tail is transparent, so the cell cannot
 // center a short bitmap during either expansion or contraction.
@@ -261,11 +312,9 @@ struct StatusImageMask {
 final class MeterView: NSView {
     var basis: UnitBasis = .decimal { didSet { needsDisplay = true; updateAccessibility() } }
     static func rateWidth(for basis: UnitBasis) -> CGFloat {
-        let digits = basis == .decimal ? "999" : "1023"
         let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: 9.5, weight: .regular)]
-        let units = Array(basis.units.dropFirst())
-        return ceil(units.flatMap { unit in
-            [digits, "10.0"].map { ("\($0) \(unit)/s" as NSString).size(withAttributes: attributes).width }
+        return ceil(MenuBarRateFormatter.widestTexts(for: basis).map {
+            ($0 as NSString).size(withAttributes: attributes).width
         }.max() ?? 0)
     }
     static func valueWidth(_ values: [String]) -> CGFloat {
@@ -303,7 +352,7 @@ final class MeterView: NSView {
     }
     var displayKey: [String] {
         [basis.rawValue, configuration.density.rawValue] + configuration.visibleMetrics.flatMap { metric -> [String] in
-            if metric == .network { return [metric.rawValue, formattedRate(reading.upload, basis: basis, ready: reading.networkReady), formattedRate(reading.download, basis: basis, ready: reading.networkReady)] }
+            if metric == .network { return [metric.rawValue, MenuBarRateFormatter.format(reading.upload, basis: basis, ready: reading.networkReady), MenuBarRateFormatter.format(reading.download, basis: basis, ready: reading.networkReady)] }
             return [metric.rawValue, Self.metricValue(metric, reading: reading)]
         }
     }
@@ -384,7 +433,7 @@ final class MeterView: NSView {
         ]
         // Text and icons share the ink centre, rather than font line-box offsets.
         func rateRow(_ bytes: Double, up: Bool, x: CGFloat, centerY: CGFloat) {
-            let value = formattedRate(bytes, basis: basis, ready: reading.networkReady)
+            let value = MenuBarRateFormatter.format(bytes, basis: basis, ready: reading.networkReady)
             let line = CTLineCreateWithAttributedString(NSAttributedString(string: value, attributes: rateAttributes))
             let inkBounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
             let halfHeight = rateFont.capHeight * 0.38

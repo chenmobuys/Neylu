@@ -720,12 +720,14 @@ extension NeyluTests {
       .font: NSFont.monospacedDigitSystemFont(ofSize: 9.5, weight: .regular)
     ]
     for basis in UnitBasis.allCases {
-      for exponent in 1...4 {
-        for mantissa in [0.0, 9.95, 9.999, 999.0] {
-          let rate = formattedRate(mantissa * pow(basis.radix, Double(exponent)), basis: basis)
+      for exponent in 1...6 {
+        for mantissa in [0.0, 9.95, 9.99, 99.95, 999.0, 999.5] {
+          let rate = MenuBarRateFormatter.format(
+            mantissa * pow(basis.radix, Double(exponent)), basis: basis)
           #expect(
             ceil((rate as NSString).size(withAttributes: rateAttributes).width)
               <= MeterView.rateWidth(for: basis))
+          #expect(rate.split(separator: " ").first?.count ?? 0 <= 3)
         }
       }
     }
