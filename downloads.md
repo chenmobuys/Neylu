@@ -5,9 +5,9 @@ Automatically selects the latest complete release by semantic version, independe
 
 ## 最新正式版 / Latest Stable
 
-**[0.1.0](https://github.com/chenmobuys/Neylu/releases/tag/v0.1.0)**
+**[0.1.1](https://github.com/chenmobuys/Neylu/releases/tag/v0.1.1)**
 
-[Apple Silicon · DMG · macOS 12+](https://github.com/chenmobuys/Neylu/releases/download/v0.1.0/Neylu-0.1.0-arm64.dmg) · [Intel · DMG · macOS 12+](https://github.com/chenmobuys/Neylu/releases/download/v0.1.0/Neylu-0.1.0-x86_64.dmg)
+[Apple Silicon · DMG · macOS 12+](https://github.com/chenmobuys/Neylu/releases/download/v0.1.1/Neylu-0.1.1-arm64.dmg) · [Intel · DMG · macOS 12+](https://github.com/chenmobuys/Neylu/releases/download/v0.1.1/Neylu-0.1.1-x86_64.dmg)
 
 Ad hoc signed; not notarized by Apple / 仅 ad-hoc 签名，未经 Apple 公证
 

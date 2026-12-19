@@ -5,6 +5,30 @@
     <link>https://github.com/chenmobuys/Neylu</link>
     <description>Neylu stable and preview releases</description>
     <item>
+      <title>Neylu 0.1.1</title>
+      <link>https://github.com/chenmobuys/Neylu/releases/tag/v0.1.1</link>
+      <sparkle:version>13</sparkle:version>
+      <sparkle:shortVersionString>0.1.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>12.0.0</sparkle:minimumSystemVersion>
+      <pubDate>Sat, 19 Dec 2026 02:50:42 GMT</pubDate>
+      <description>&lt;!-- neylu-distribution: adhoc --&gt;
+&gt; 正式版 / Stable release · 仅 ad-hoc 签名，未经 Apple 公证；首次打开请参阅 README。
+&gt; Ad hoc signed; not notarized by Apple. See the README for first-launch instructions.
+
+&lt;!-- neylu:en --&gt;
+### English
+
+- Keep the menu bar network rate within a fixed-width slot. Use at most three numeric characters and move to the next larger unit before a fourth character is needed. Reserve the longest unit label for the selected unit basis so automatic unit changes do not resize the item; switching between decimal and binary may still resize once. Detail readouts keep their original precision.
+
+&lt;!-- neylu:zh-Hans --&gt;
+### 中文
+
+- 将菜单栏网速限制在固定宽度槽位内：数值最多使用 3 个字符，需要第 4 个字符前先改用更大单位。按当前进制全部可能单位的最长标签预留空间，自动换算单位不会改变项目宽度；切换十进制与二进制时仍可调整一次宽度。详情读数继续保留原有精度。
+</description>
+      <neylu:sha256>d0c6c09221abeadb98a14477fcc996d504024d6bfa26ae7abfa76d2ba3c7864d</neylu:sha256>
+      <enclosure url="https://github.com/chenmobuys/Neylu/releases/download/v0.1.1/Neylu-0.1.1-x86_64.dmg" length="509424" type="application/x-apple-diskimage" />
+    </item>
+    <item>
       <title>Neylu 0.1.0</title>
       <link>https://github.com/chenmobuys/Neylu/releases/tag/v0.1.0</link>
       <sparkle:version>12</sparkle:version>
