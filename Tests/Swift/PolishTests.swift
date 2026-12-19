@@ -36,6 +36,49 @@ extension NeyluTests {
     }
   }
 
+  @Test @MainActor func menuBarRateUsesLargerUnitsWithinFixedWidth() throws {
+    try TestSupport.prepareNativeTests()
+    let cases: [(Double, UnitBasis, String)] = [
+      (999_000, .decimal, "999 KB/s"),
+      (999_500, .decimal, "1.0 MB/s"),
+      (9_990_000, .decimal, "10 MB/s"),
+      (999 * 1_024, .binary, "999 KiB/s"),
+      (1_023 * 1_024, .binary, "1.0 MiB/s"),
+      (1_048_576, .binary, "1.0 MiB/s"),
+    ]
+    for (bytes, basis, expected) in cases {
+      let text = MenuBarRateFormatter.format(bytes, basis: basis)
+      #expect(text == expected)
+      #expect(text.split(separator: " ").first?.count ?? 0 <= 3)
+    }
+    #expect(MenuBarRateFormatter.format(0, basis: .binary, ready: false) == "—")
+    #expect(MeterView.rateWidth(for: .binary) > MeterView.rateWidth(for: .decimal))
+
+    var configuration = MenuBarConfiguration.defaults
+    for metric in MenuBarMetric.allCases { configuration.setEnabled(metric == .network, for: metric) }
+    let meter = MeterView(frame: .zero)
+    meter.configuration = configuration
+    for basis in UnitBasis.allCases {
+      meter.basis = basis
+      let rates = [0.0, 999 * basis.radix, 999.5 * basis.radix,
+                   999 * pow(basis.radix, 3), 999.5 * pow(basis.radix, 3)]
+      meter.reading = Reading(download: rates[0], upload: rates[0], networkReady: true)
+      let fixedWidth = meter.makeStatusImage().size.width
+      for rate in rates {
+        meter.reading = Reading(download: rate, upload: rate / 2, networkReady: true)
+        #expect(meter.makeStatusImage().size.width == fixedWidth)
+        for text in [MenuBarRateFormatter.format(rate, basis: basis),
+                     MenuBarRateFormatter.format(rate / 2, basis: basis)] {
+          let attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: 9.5, weight: .regular)
+          ]
+          #expect(ceil((text as NSString).size(withAttributes: attributes).width)
+                    <= MeterView.rateWidth(for: basis))
+        }
+      }
+    }
+  }
+
   @Test func adaptiveNetworkRangePreservesOriginalRates() throws {
     L10n.useResources(at: TestSupport.root.appendingPathComponent("Resources"))
     let date = Date(timeIntervalSince1970: 10_000)
