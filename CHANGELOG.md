@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-19
+
+<!-- neylu:en -->
+### English
+
+- Keep the menu bar network rate within a fixed-width slot. Use at most three numeric characters and move to the next larger unit before a fourth character is needed. Reserve the longest unit label for the selected unit basis so automatic unit changes do not resize the item; switching between decimal and binary may still resize once. Detail readouts keep their original precision.
+
+<!-- neylu:zh-Hans -->
+### 中文
+
+- 将菜单栏网速限制在固定宽度槽位内：数值最多使用 3 个字符，需要第 4 个字符前先改用更大单位。按当前进制全部可能单位的最长标签预留空间，自动换算单位不会改变项目宽度；切换十进制与二进制时仍可调整一次宽度。详情读数继续保留原有精度。
+
 ## [0.1.0] - 2026-11-09
 
 <!-- neylu:en -->
